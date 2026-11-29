@@ -35,6 +35,7 @@ There are no dependencies. Node 22.18 or newer.
 | `demo/schemas.mjs` | three destination tables, for the demo only |
 | `demo/samples/` | nine real-shaped exports, each one breaking something specific |
 | `test/` | 27 assertions, no network, no key |
+| `test/eval-models.mjs` | paid, never run by `npm test`: decision models compared on the nine sample files against a written-down mapping |
 | `docs/` | the README screenshots. Regenerated, never edited by hand |
 | `skills/csv-mapping/SKILL.md` | the procedure, as a skill |
 

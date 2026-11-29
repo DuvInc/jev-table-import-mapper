@@ -278,10 +278,31 @@ re-read. It is deliberately cautious, because **a wrong column is worse than an
 empty one**: an empty field is visibly missing, and a field filled with the
 wrong data looks done.
 
+### Which jev version
+
+1.13 stays the default after a comparison with 1.14 on 2026-11-29. `node
+test/eval-models.mjs` (paid, about 0.004 $ a model, never run by `npm test`)
+maps the nine sample files against a mapping a human wrote down and counts the
+destinations on the right side of the threshold:
+
+| Model | Run 1 | Run 2 | Run 3 |
+| :--- | ---: | ---: | ---: |
+| `typesafe/jev-1.13` | 88/90 | 90/90 | 90/90 |
+| `typesafe/jev-1.14` | 87/90 | 89/90 | 88/90 |
+
+Run 1 had two labels of ours wrong, fixed for runs 2 and 3; 1.14 missed one
+more pair than 1.13 that run too. Every 1.14 miss is the same kind: a right
+pair scored just under 0.75 (`transaction_ref` for `order_ref` at 0.70 and
+0.72, `Employment Status` for `employment_type` at 0.70, `unit_amount` for
+`unit_price` once), so the field is left empty, never filled wrong. Lowering
+the threshold to 0.70 for 1.14 would recover them, but 0.75 was set on 1.13 and
+is not moved on three runs. Rerun the script before switching.
+
 ## Tests
 
 ```bash
 npm test     # 27 assertions, no network, no key, no cost
+node test/eval-models.mjs   # paid: decision models compared on the nine sample files
 ```
 
 They cover the parts with judgement in them: what stage 1 will and will not
