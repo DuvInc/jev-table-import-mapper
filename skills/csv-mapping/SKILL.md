@@ -58,7 +58,7 @@ In order of how often it is the answer:
    Re-run and compare.
 2. **The example values are unhelpful.** The first three rows are empty, or all
    identical. Sample further into the file.
-3. **The threshold is wrong for this table.** 0.75 by default. Raising it sends
+3. **The threshold is wrong for this table.** 0.6 by default. Raising it sends
    more to the human, which is the safe direction.
 4. **It is a real limitation.** `Attendee` holding a full name where the table
    wants `first_name` and `last_name` is not a mapping failure. One column
