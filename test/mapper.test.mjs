@@ -118,11 +118,11 @@ test('a locked pair keeps its destination even against a higher probability', ()
 });
 
 test('the threshold is a parameter, not a constant baked into the resolution', () => {
-  const matrix = { ville: { country: 0.6 } };
+  const matrix = { ville: { country: 0.55 } };
   const opts = { schema, columns: cols('ville'), locked: {}, matrix };
   assert.equal(resolve(opts).mapping.country, undefined);
   assert.equal(resolve({ ...opts, threshold: 0.5 }).mapping.country.source, 'ville');
-  assert.equal(DEFAULT_THRESHOLD, 0.75);
+  assert.equal(DEFAULT_THRESHOLD, 0.6);
 });
 
 // --- end to end, with a stubbed transport ----------------------------------

@@ -6,7 +6,7 @@ import { parseCSV } from '/lib/csv.mjs';
 const $ = (id) => document.getElementById(id);
 const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 
-let SCHEMAS = [], current = null, threshold = 0.75, lastFile = null;
+let SCHEMAS = [], current = null, threshold = 0.6, lastFile = null;
 const dz = $('drop');
 
 // --- boot --------------------------------------------------------------------

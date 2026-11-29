@@ -227,7 +227,7 @@ too:
 
 ## What it costs, measured
 
-Nine files, against jev 1.13 through OpenRouter.
+Nine files, measured against jev 1.13 through OpenRouter (1.14 costs the same).
 
 | File | Mapped | Exact | Questions | Calls | Time | Cost |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -270,33 +270,33 @@ an explanation instead of letting an opaque 400 come back from the wire.
 
 ## The threshold
 
-`MATCH_THRESHOLD`, 0.75 by default, and the only knob worth turning.
+`MATCH_THRESHOLD`, 0.6 by default, and the only knob worth turning.
 
 Below it a destination is left empty with its candidates offered. Raising it
 sends more work to the human; lowering it fills fields that nobody will
-re-read. It is deliberately cautious, because **a wrong column is worse than an
-empty one**: an empty field is visibly missing, and a field filled with the
-wrong data looks done.
+re-read. **A wrong column is worse than an empty one**: an empty field is
+visibly missing, and a field filled with the wrong data looks done.
+
+The default comes from the gap between right and wrong pairs, not from a round
+number. Over the nine sample files, three runs per version (2026-11-29):
+
+| | Highest wrong pair | Lowest right pair |
+| :--- | ---: | ---: |
+| `typesafe/jev-1.13` | 0.11 | 0.77 |
+| `typesafe/jev-1.14` | 0.09 | 0.67 |
+
+(`account_state` for `active` is left out: either answer is accepted, and it
+scores 0.39 to 0.68.) 0.6 is five times the highest wrong pair and under every
+right one. The former 0.75 was set on 1.13 and, on 1.14, left `transaction_ref`
+empty for `order_ref` (0.67 to 0.72) without keeping out a single wrong pair.
 
 ### Which jev version
 
-1.13 stays the default after a comparison with 1.14 on 2026-11-29. `node
-test/eval-models.mjs` (paid, about 0.004 $ a model, never run by `npm test`)
-maps the nine sample files against a mapping a human wrote down and counts the
-destinations on the right side of the threshold:
-
-| Model | Run 1 | Run 2 | Run 3 |
-| :--- | ---: | ---: | ---: |
-| `typesafe/jev-1.13` | 88/90 | 90/90 | 90/90 |
-| `typesafe/jev-1.14` | 87/90 | 89/90 | 88/90 |
-
-Run 1 had two labels of ours wrong, fixed for runs 2 and 3; 1.14 missed one
-more pair than 1.13 that run too. Every 1.14 miss is the same kind: a right
-pair scored just under 0.75 (`transaction_ref` for `order_ref` at 0.70 and
-0.72, `Employment Status` for `employment_type` at 0.70, `unit_amount` for
-`unit_price` once), so the field is left empty, never filled wrong. Lowering
-the threshold to 0.70 for 1.14 would recover them, but 0.75 was set on 1.13 and
-is not moved on three runs. Rerun the script before switching.
+1.14, the default since 2026-11-29. `node test/eval-models.mjs` (paid, about
+0.004 $ a model, never run by `npm test`) maps the nine sample files against a
+mapping a human wrote down. At 0.6, over three runs each, 1.13 and 1.14 both put
+270 of 270 destinations on the right side, with no column filled wrong. Rerun
+it before switching versions or moving the threshold.
 
 ## Tests
 
