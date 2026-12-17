@@ -284,6 +284,7 @@ number. Over the nine sample files, three runs per version (2026-11-29):
 | :--- | ---: | ---: |
 | `typesafe/jev-1.13` | 0.11 | 0.77 |
 | `typesafe/jev-1.14` | 0.09 | 0.67 |
+| `typesafe/jev-1.16` (one run, 2026-12-17) | 0.01 | 0.82 |
 
 (`account_state` for `active` is left out: either answer is accepted, and it
 scores 0.39 to 0.68.) 0.6 is five times the highest wrong pair and under every
@@ -292,11 +293,14 @@ empty for `order_ref` (0.67 to 0.72) without keeping out a single wrong pair.
 
 ### Which jev version
 
-1.14, the default since 2026-11-29. `node test/eval-models.mjs` (paid, about
-0.004 $ a model, never run by `npm test`) maps the nine sample files against a
-mapping a human wrote down. At 0.6, over three runs each, 1.13 and 1.14 both put
-270 of 270 destinations on the right side, with no column filled wrong. Rerun
-it before switching versions or moving the threshold.
+1.16, the default since 2026-12-17: TypeSafe's first long-term version, kept
+until 2028-12-16. `node test/eval-models.mjs` (paid, about 0.004 $ a model,
+never run by `npm test`) maps the nine sample files against a mapping a human
+wrote down, and prints the highest wrong pair and the lowest right one. At 0.6,
+over three runs each, 1.13 and 1.14 both put 270 of 270 destinations on the
+right side, with no column filled wrong. On 2026-12-17, 1.16 put 90 of 90 on
+the right side and widened the gap the threshold sits in (0.01 to 0.82), so 0.6
+stays. Rerun it before switching versions or moving the threshold.
 
 ## Tests
 

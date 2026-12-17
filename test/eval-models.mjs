@@ -2,8 +2,8 @@
 // wrote down. Paid and networked, so it is not a test: `npm test` never runs it
 // (its name does not end in .test.mjs), and CI never sees a key.
 //
-//   OPENROUTER_API_KEY=... node test/eval-models.mjs                       # typesafe/jev-1.13 and typesafe/jev-1.14
-//   OPENROUTER_API_KEY=... node test/eval-models.mjs typesafe/jev-1.14     # one model
+//   OPENROUTER_API_KEY=... node test/eval-models.mjs                       # typesafe/jev-1.14 and typesafe/jev-1.16
+//   OPENROUTER_API_KEY=... node test/eval-models.mjs typesafe/jev-1.16     # one model
 //
 // About 0.006 $ per model. Exits 1 when a model maps a column wrong, maps a
 // column that the file does not have, or misses one that it does.
@@ -61,7 +61,7 @@ if (!process.env.OPENROUTER_API_KEY) {
   console.error('Set OPENROUTER_API_KEY. See .env.example.');
   process.exit(2);
 }
-const models = process.argv.slice(2).length ? process.argv.slice(2) : ['typesafe/jev-1.13', 'typesafe/jev-1.14'];
+const models = process.argv.slice(2).length ? process.argv.slice(2) : ['typesafe/jev-1.14', 'typesafe/jev-1.16'];
 const files = Object.values(SCHEMAS).flatMap((schema) => schema.samples.map((file) => ({ schema, file })));
 const decisions = {};
 let failed = false;
@@ -71,6 +71,8 @@ for (const model of models) {
   let right = 0;
   let total = 0;
   const errors = [];
+  let highestWrong = 0;
+  let lowestRight = 1;
   decisions[model] = {};
   for (const { schema, file } of files) {
     const columns = readCSV(readFileSync(new URL(`../demo/samples/${file}`, import.meta.url), 'utf8'));
@@ -78,6 +80,16 @@ for (const model of models) {
     cost += result.stats.cost;
     for (const [destination, expected] of Object.entries(TRUTH[file])) {
       const got = result.mapping[destination]?.source ?? null;
+      // The margin the threshold sits in: the best wrong pair and the worst right one. A
+      // destination with several accepted answers is left out, as the README says.
+      if (!Array.isArray(expected)) {
+        for (const [source, row] of Object.entries(result.matrix)) {
+          const p = row?.[destination];
+          if (typeof p !== 'number') continue;
+          if (source === expected) lowestRight = Math.min(lowestRight, p);
+          else highestWrong = Math.max(highestWrong, p);
+        }
+      }
       decisions[model][`${file}:${destination}`] = got;
       total++;
       const ok = Array.isArray(expected) ? expected.includes(got) : got === expected;
@@ -88,7 +100,7 @@ for (const model of models) {
       else errors.push(`${file} ${destination}: ${got ?? 'nothing'} (p ${result.mapping[destination]?.p?.toFixed(2) ?? '-'}), expected ${want}${typeof pExpected === 'number' ? ` (p ${pExpected.toFixed(2)})` : ''}`);
     }
   }
-  console.log(`\n${model}: ${right}/${total} right, ${cost.toFixed(5)} $`);
+  console.log(`\n${model}: ${right}/${total} right, highest wrong pair ${highestWrong.toFixed(2)}, lowest right pair ${lowestRight.toFixed(2)}, ${cost.toFixed(5)} $`);
   for (const e of errors) console.log(`  MISS ${e}`);
   if (errors.length) failed = true;
 }
